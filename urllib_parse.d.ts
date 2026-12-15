@@ -3,14 +3,38 @@ export declare const quote: (string: string, safe?: string) => string;
 export declare const quote_plus: (string: string, safe?: string) => string;
 export declare const unquote: (string: string) => string;
 export declare const unquote_plus: (string: string) => string;
-export declare const parse_qsl: (qs: string, keep_blank_values?: boolean) => any[];
+export declare const quote_from_bytes: (bytes: Uint8Array, safe?: string) => string;
+export declare const unquote_to_bytes: (string: string) => Uint8Array;
+export declare const parse_qsl: (
+  qs: string,
+  keep_blank_values?: boolean
+) => [string, string][];
 export declare const parse_qs: (
   qs: string,
   keep_blank_values?: boolean
 ) => Record<string, string[]>;
-export declare const urlencode: (query: any, doseq?: boolean) => string;
-export declare const urlparse: (url: string) => any;
-export declare const urlsplit: (url: string) => any;
-export declare const urlunparse: (parts: any) => string;
-export declare const urlunsplit: (parts: any) => string;
-export declare const urljoin: (base: string, url: string) => string;
+export declare const urlencode: (query: any, doseq?: boolean, safe?: string) => string;
+export declare const urlparse: (
+  url: string,
+  scheme?: string,
+  allow_fragments?: boolean
+) => any;
+export declare const urlsplit: (
+  url: string,
+  scheme?: string,
+  allow_fragments?: boolean
+) => any;
+export declare const urlunparse: (components: any) => string;
+export declare const urlunsplit: (components: any) => string;
+export declare const urljoin: (
+  base: string,
+  url: string,
+  allow_fragments?: boolean
+) => string;
+export declare const urldefrag: (url: string) => any;
+export declare const ParseResult: (...components: any[]) => any;
+export declare const SplitResult: (...components: any[]) => any;
+export declare const DefragResult: (url: string, fragment: string) => any;
+export declare const ParseResultBytes: (...components: any[]) => any;
+export declare const SplitResultBytes: (...components: any[]) => any;
+export declare const DefragResultBytes: (url: any, fragment: any) => any;
