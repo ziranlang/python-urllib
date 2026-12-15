@@ -1,65 +1,18 @@
-#include "py_common.h"
-
-static int is_unreserved(unsigned char c) {
-  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
-         c == '-' || c == '.' || c == '_' || c == '~';
-}
+#include "../bytes/percent.h"
+#include "../python/py_common.h"
 
 static char *percent_encode(const char *s, size_t len, const char *safe, int plus) {
-  static const char *hex = "0123456789ABCDEF";
-  char *out = (char *)malloc(len * 3 + 1);
-  size_t pos = 0;
-  for (size_t i = 0; i < len; i++) {
-    unsigned char c = (unsigned char)s[i];
-    if (plus && c == ' ') {
-      out[pos++] = '+';
-    } else if (is_unreserved(c) || (safe && strchr(safe, (char)c))) {
-      out[pos++] = (char)c;
-    } else {
-      out[pos++] = '%';
-      out[pos++] = hex[c >> 4];
-      out[pos++] = hex[c & 0xf];
-    }
+  char *out = zx_percent_encode(s, len, safe, plus);
+  if (!out) {
+    py_throw("MemoryError", "cannot encode URL");
   }
-  out[pos] = 0;
   return out;
 }
 
-static int hex_val(unsigned char c) {
-  if (c >= '0' && c <= '9') {
-    return c - '0';
-  }
-  if (c >= 'A' && c <= 'F') {
-    return c - 'A' + 10;
-  }
-  if (c >= 'a' && c <= 'f') {
-    return c - 'a' + 10;
-  }
-  return -1;
-}
-
 static char *percent_decode(const char *s, size_t len, int plus, size_t *out_len) {
-  char *out = (char *)malloc(len + 1);
-  size_t pos = 0;
-  for (size_t i = 0; i < len; i++) {
-    if (plus && s[i] == '+') {
-      out[pos++] = ' ';
-    } else if (s[i] == '%' && i + 2 < len) {
-      int hi = hex_val((unsigned char)s[i + 1]);
-      int lo = hex_val((unsigned char)s[i + 2]);
-      if (hi >= 0 && lo >= 0) {
-        out[pos++] = (char)((hi << 4) | lo);
-        i += 2;
-        continue;
-      }
-      out[pos++] = s[i];
-    } else {
-      out[pos++] = s[i];
-    }
-  }
-  out[pos] = 0;
-  if (out_len) {
-    *out_len = pos;
+  char *out = zx_percent_decode(s, len, plus, out_len);
+  if (!out) {
+    py_throw("MemoryError", "cannot decode URL");
   }
   return out;
 }

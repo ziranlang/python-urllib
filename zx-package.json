@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "ziran/python-urllib",
+  "license": "BSD-3-Clause",
+  "description": "Python interfaces for urllib_parse.",
+  "dependencies": {
+    "ziran/bytes": "1ef51f04e099d2447e106f80489450b6aaff3d00",
+    "ziran/python": "fdb2dcc7080e6e6177c0bc1f550f3ac6fb334f2d"
+  },
+  "entries": {
+    "urllib_parse": {
+      "source": "urllib_parse.c",
+      "kind": "library"
+    }
+  },
+  "assets": [
+    "LICENSE"
+  ]
+}
