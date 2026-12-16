@@ -5,8 +5,8 @@
   "description": "Python interfaces for urllib_parse.",
   "dependencies": {
     "ziran/bytes": "dc01e6cc8c3a9432ac8c7681643b097240e977b7",
-    "ziran/python": "853da697a3afe681f3006f99053779d12166b863",
-    "ziran/text": "ce29a07f7440b459731ad2d56cedb7882d496af6"
+    "ziran/python": "95f233a59c68a83834e7e96e48872a6a62973063",
+    "ziran/text": "b6f77bdd9cc3c9879a99cdad6417774f581d0276"
   },
   "entries": {
     "urllib_parse": {
