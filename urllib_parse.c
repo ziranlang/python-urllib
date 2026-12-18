@@ -520,46 +520,25 @@ static Value up_urljoin(Value ctx, Value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_export("quote", zxv_bind(up_quote, zxv_undefined()),
-             "(string: string, safe?: string) => string");
-  zxv_export("quote_plus", zxv_bind(up_quote_plus, zxv_undefined()),
-             "(string: string, safe?: string) => string");
-  zxv_export("unquote", zxv_bind(up_unquote, zxv_undefined()),
-             "(string: string) => string");
-  zxv_export("unquote_plus", zxv_bind(up_unquote_plus, zxv_undefined()),
-             "(string: string) => string");
-  zxv_export("quote_from_bytes", zxv_bind(up_quote_from_bytes, zxv_undefined()),
-             "(bytes: Uint8Array, safe?: string) => string");
-  zxv_export("unquote_to_bytes", zxv_bind(up_unquote_to_bytes, zxv_undefined()),
-             "(string: string) => Uint8Array");
-  zxv_export("parse_qsl", zxv_bind(up_parse_qsl, zxv_undefined()),
-             "(qs: string, keep_blank_values?: boolean) => [string, string][]");
-  zxv_export("parse_qs", zxv_bind(up_parse_qs, zxv_undefined()),
-             "(qs: string, keep_blank_values?: boolean) => Record<string, string[]>");
-  zxv_export("urlencode", zxv_bind(up_urlencode, zxv_undefined()),
-             "(query: any, doseq?: boolean, safe?: string) => string");
-  zxv_export("urlparse", zxv_bind(up_urlparse, zxv_undefined()),
-             "(url: string, scheme?: string, allow_fragments?: boolean) => any");
-  zxv_export("urlsplit", zxv_bind(up_urlsplit, zxv_undefined()),
-             "(url: string, scheme?: string, allow_fragments?: boolean) => any");
-  zxv_export("urlunparse", zxv_bind(up_urlunparse, zxv_undefined()),
-             "(components: any) => string");
-  zxv_export("urlunsplit", zxv_bind(up_urlunsplit, zxv_undefined()),
-             "(components: any) => string");
-  zxv_export("urljoin", zxv_bind(up_urljoin, zxv_undefined()),
-             "(base: string, url: string, allow_fragments?: boolean) => string");
-  zxv_export("urldefrag", zxv_bind(up_urldefrag, zxv_undefined()),
-             "(url: string) => any");
-  zxv_export("ParseResult", zxv_bind(up_ctor_parse, zxv_undefined()),
-             "(...components: any[]) => any");
-  zxv_export("SplitResult", zxv_bind(up_ctor_split, zxv_undefined()),
-             "(...components: any[]) => any");
-  zxv_export("DefragResult", zxv_bind(up_ctor_defrag, zxv_undefined()),
-             "(url: string, fragment: string) => any");
-  zxv_export("ParseResultBytes", zxv_bind(up_ctor_parse_bytes, zxv_undefined()),
-             "(...components: any[]) => any");
-  zxv_export("SplitResultBytes", zxv_bind(up_ctor_split_bytes, zxv_undefined()),
-             "(...components: any[]) => any");
-  zxv_export("DefragResultBytes", zxv_bind(up_ctor_defrag_bytes, zxv_undefined()),
-             "(url: any, fragment: any) => any");
+  zxv_export("quote", zxv_bind(up_quote, zxv_undefined()));
+  zxv_export("quote_plus", zxv_bind(up_quote_plus, zxv_undefined()));
+  zxv_export("unquote", zxv_bind(up_unquote, zxv_undefined()));
+  zxv_export("unquote_plus", zxv_bind(up_unquote_plus, zxv_undefined()));
+  zxv_export("quote_from_bytes", zxv_bind(up_quote_from_bytes, zxv_undefined()));
+  zxv_export("unquote_to_bytes", zxv_bind(up_unquote_to_bytes, zxv_undefined()));
+  zxv_export("parse_qsl", zxv_bind(up_parse_qsl, zxv_undefined()));
+  zxv_export("parse_qs", zxv_bind(up_parse_qs, zxv_undefined()));
+  zxv_export("urlencode", zxv_bind(up_urlencode, zxv_undefined()));
+  zxv_export("urlparse", zxv_bind(up_urlparse, zxv_undefined()));
+  zxv_export("urlsplit", zxv_bind(up_urlsplit, zxv_undefined()));
+  zxv_export("urlunparse", zxv_bind(up_urlunparse, zxv_undefined()));
+  zxv_export("urlunsplit", zxv_bind(up_urlunsplit, zxv_undefined()));
+  zxv_export("urljoin", zxv_bind(up_urljoin, zxv_undefined()));
+  zxv_export("urldefrag", zxv_bind(up_urldefrag, zxv_undefined()));
+  zxv_export("ParseResult", zxv_bind(up_ctor_parse, zxv_undefined()));
+  zxv_export("SplitResult", zxv_bind(up_ctor_split, zxv_undefined()));
+  zxv_export("DefragResult", zxv_bind(up_ctor_defrag, zxv_undefined()));
+  zxv_export("ParseResultBytes", zxv_bind(up_ctor_parse_bytes, zxv_undefined()));
+  zxv_export("SplitResultBytes", zxv_bind(up_ctor_split_bytes, zxv_undefined()));
+  zxv_export("DefragResultBytes", zxv_bind(up_ctor_defrag_bytes, zxv_undefined()));
 }
