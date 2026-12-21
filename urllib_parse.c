@@ -1,5 +1,6 @@
 #include "../bytes/percent.h"
 #include "../python/py_common.h"
+#include "../python/py_text.h"
 #include "../text/uri.h"
 #include <zx.h>
 
@@ -213,7 +214,7 @@ static zx_value up_urlencode(zx_value ctx, zx_value args) {
     free(ek);
   }
   free(safe);
-  return zxv_method1(parts, "join", zxv_string("&"));
+  return py_join(zxv_string("&"), parts);
 }
 
 static const char *const UP_USES_RELATIVE[] = {
