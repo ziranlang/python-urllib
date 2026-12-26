@@ -1,3 +1,4 @@
+#include "uri_reference.h"
 #include "../bytes/percent.h"
 #include "../python/py_common.h"
 #include "../python/py_text.h"
@@ -621,6 +622,50 @@ static Value up_urljoin(Value ctx, Value args) {
   return up_field(up_join_parts(u, 1), bytes);
 }
 
+static Value up_idna(Value ctx, Value args) {
+  Value kw;
+  size_t n = py_split_args(args, &kw), len;
+  char *input = py_cstr(py_require_arg(args, n, 0, kw, "host"), &len);
+  char out[1024];
+  size_t bytes = ziran_idna(input, len, zx_truth(ctx), out, sizeof out);
+  free(input);
+  if (!bytes) {
+    py_throw("ValueError", "invalid international domain name");
+  }
+  return py_str_n(out, bytes);
+}
+
+static Value up_uri_valid(Value ctx, Value args) {
+  Value kw;
+  size_t n = py_split_args(args, &kw), len;
+  char *input = py_cstr(py_require_arg(args, n, 0, kw, "url"), &len);
+  ZiranUri u;
+  int web = zx_truth(ctx);
+  int valid =
+      len == strlen(input) && uri_parse_reference(input, &u, web) && u.scheme_len;
+  free(input);
+  return zx_bool(valid);
+}
+
+static Value up_uri_resolve(Value ctx, Value args) {
+  (void)ctx;
+  Value kw;
+  size_t n = py_split_args(args, &kw), bn, rn;
+  Value b = py_require_arg(args, n, 0, kw, "base"),
+        r = py_require_arg(args, n, 1, kw, "reference");
+  char *base = py_cstr(b, &bn), *ref = py_cstr(r, &rn);
+  char *out =
+      bn == strlen(base) && rn == strlen(ref) ? ziran_uri_resolve(base, ref) : NULL;
+  free(base);
+  free(ref);
+  if (!out) {
+    py_throw("ValueError", "invalid URI or reference");
+  }
+  Value result = py_str_n(out, strlen(out));
+  free(out);
+  return result;
+}
+
 static void zx_module_init(void) {
   zxv_export("quote", zxv_bind(up_quote, zxv_undefined()));
   zxv_export("quote_plus", zxv_bind(up_quote_plus, zxv_undefined()));
@@ -643,4 +688,9 @@ static void zx_module_init(void) {
   zxv_export("ParseResultBytes", zxv_bind(up_ctor_parse_bytes, zxv_undefined()));
   zxv_export("SplitResultBytes", zxv_bind(up_ctor_split_bytes, zxv_undefined()));
   zxv_export("DefragResultBytes", zxv_bind(up_ctor_defrag_bytes, zxv_undefined()));
+  zxv_export("idna_ascii", zxv_bind(up_idna, zx_bool(0)));
+  zxv_export("idna_unicode", zxv_bind(up_idna, zx_bool(1)));
+  zxv_export("uri_valid", zxv_bind(up_uri_valid, zx_bool(0)));
+  zxv_export("url_valid", zxv_bind(up_uri_valid, zx_bool(1)));
+  zxv_export("uri_resolve", zxv_bind(up_uri_resolve, zx_bool(0)));
 }
