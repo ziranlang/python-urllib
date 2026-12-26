@@ -1,6 +1,8 @@
 #include "../bytes/percent.h"
 #include "../python/py_common.h"
 #include "../python/py_text.h"
+#include "../python/py_case.h"
+#include "../python/py_equal.h"
 #include "../text/uri.h"
 #include <zx.h>
 
@@ -309,6 +311,100 @@ static Value up_convert_result(Value self, Value args) {
   return up_make_result(zx_length(self), bytes, values);
 }
 
+static Value up_count(Value self, Value args) {
+  if (zx_length(args) != 1) {
+    py_throw("TypeError", "count requires one argument");
+  }
+  int count = 0;
+  for (int i = 0; i < zx_length(self); i++) {
+    count += py_equal(zx_get(self, i), zx_get(args, 0));
+  }
+  return zx(count);
+}
+
+static int up_bound(Value v, int length) {
+  if (!zxv_is_number(v) || py_is_float(v)) {
+    py_throw("TypeError", "expected integer index");
+  }
+  double n = zx_number(v);
+  if (n < 0) {
+    n += length;
+  }
+  return n < 0 ? 0 : n > length ? length : (int)n;
+}
+
+static Value up_index(Value self, Value args) {
+  int n = zx_length(args), length = zx_length(self);
+  if (n < 1 || n > 3) {
+    py_throw("TypeError", "index requires one to three arguments");
+  }
+  int start = n > 1 ? up_bound(zx_get(args, 1), length) : 0;
+  int stop = n > 2 ? up_bound(zx_get(args, 2), length) : length;
+  int at = py_index(self, zx_get(args, 0), start, stop);
+  if (at < 0) {
+    py_throw("ValueError", "tuple.index(x): x not in tuple");
+  }
+  return zx(at);
+}
+
+/* Port errors are raised only when the property is read. */
+static Value up_port(Value text, Value args) {
+  (void)args;
+  if (!zx_length(text)) {
+    return zx_null();
+  }
+  int port = 0;
+  for (int i = 0; i < zx_length(text); i++) {
+    int c = zx_char_code(text, i);
+    if (c < '0' || c > '9') {
+      py_throw("ValueError", "Port could not be cast to integer value");
+    }
+    port = port * 10 + c - '0';
+    if (port > 65535) {
+      py_throw("ValueError", "Port out of range 0-65535");
+    }
+  }
+  return zx(port);
+}
+
+static void up_authority(Value values, int bytes) {
+  Value netloc = up_field(zx_get(values, 1), 0);
+  int at = zxv_find_last(netloc, zx("@"), INFINITY);
+  Value user = zx_null(), password = zx_null();
+  if (at >= 0) {
+    int colon = zxv_find(netloc, zx(":"), 0);
+    if (colon < 0 || colon >= at) {
+      colon = at;
+    } else {
+      password = up_field(zxv_units(netloc, colon + 1, at - colon - 1), bytes);
+    }
+    user = up_field(zxv_units(netloc, 0, colon), bytes);
+  }
+  zx_set(values, "username", user);
+  zx_set(values, "password", password);
+  int start = at + 1, end = zx_length(netloc);
+  int colon = zxv_find(netloc, zx(":"), start);
+  if (start < end && zx_char_code(netloc, start) == '[') {
+    int close = zxv_find(netloc, zx("]"), start + 1);
+    if (close >= 0) {
+      start++;
+      end = close;
+      colon = zxv_find(netloc, zx(":"), close + 1);
+    }
+  } else if (colon >= 0) {
+    end = colon;
+  }
+  Value host = zxv_units(netloc, start, end - start);
+  int zone = zxv_find(host, zx("%"), 0);
+  host = zone < 0 ? py_lower(host)
+                  : zx_join(py_lower(zxv_units(host, 0, zone)),
+                            zxv_units(host, zone, zx_length(host) - zone));
+  zx_set(values, "hostname", zx_length(host) ? up_field(host, bytes) : zx_null());
+  Value port =
+      colon < 0 ? zx("") : zxv_units(netloc, colon + 1, zx_length(netloc) - colon - 1);
+  zxv_define_property(values, zx("port"), zx_props("get", zxv_bind(up_port, port)));
+}
+
 static Value up_make_result(int count, int bytes, Value values) {
   if (zx_length(values) != count) {
     py_throw("TypeError", "wrong number of URL components");
@@ -320,6 +416,11 @@ static Value up_make_result(int count, int bytes, Value values) {
   for (int i = 0; i < count; i++) {
     zxv_set(values, zx_get(names, i), zx_get(values, i));
   }
+  if (count != 2) {
+    up_authority(values, bytes);
+  }
+  zx_set(values, "count", zxv_bind(up_count, values));
+  zx_set(values, "index", zxv_bind(up_index, values));
   zx_set(values, "_fields", py_tuple_from_array(names));
   zx_set(values, "$bytes_kind", zx_bool(bytes));
   zx_set(values, "geturl", zxv_bind(up_result_geturl, values));
