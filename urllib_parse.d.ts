@@ -1,4 +1,14 @@
 // Generated from the ZX01 image descriptor table.
+export declare function uri_resolve(...args: any[]): any;
+
+export declare function url_valid(...args: any[]): any;
+
+export declare function uri_valid(...args: any[]): any;
+
+export declare function idna_unicode(...args: any[]): any;
+
+export declare function idna_ascii(...args: any[]): any;
+
 export declare function DefragResultBytes(...args: any[]): any;
 
 export declare function SplitResultBytes(...args: any[]): any;
@@ -40,13 +50,3 @@ export declare function unquote(...args: any[]): any;
 export declare function quote_plus(...args: any[]): any;
 
 export declare function quote(...args: any[]): any;
-
-export declare function idna_ascii(...args: any[]): any;
-
-export declare function idna_unicode(...args: any[]): any;
-
-export declare function uri_valid(...args: any[]): any;
-
-export declare function url_valid(...args: any[]): any;
-
-export declare function uri_resolve(...args: any[]): any;
