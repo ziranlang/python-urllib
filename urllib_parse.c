@@ -348,9 +348,41 @@ static Value up_index(Value self, Value args) {
   return zx(at);
 }
 
-/* Port errors are raised only when the property is read. */
-static Value up_port(Value text, Value args) {
+/* Keep the original field's type and spelling in a failed conversion. */
+static Value up_port_repr(Value text, int bytes) {
+  int quote =
+      zxv_find(text, zx("'"), 0) >= 0 && zxv_find(text, zx("\""), 0) < 0 ? '"' : '\'';
+  Value pieces = zx_list(zx(bytes ? "b" : ""), zxv_char(quote));
+  for (size_t at = 0; at < (size_t)zx_length(text);) {
+    unsigned cp = py_string_point(text, &at);
+    if (cp == (unsigned)quote || cp == '\\') {
+      zxv_append(pieces, zx("\\"));
+    } else if (cp == '\t' || cp == '\n' || cp == '\r') {
+      zxv_append(pieces, zx(cp == '\t' ? "\\t" : cp == '\n' ? "\\n" : "\\r"));
+      continue;
+    } else if (cp < 32 ||
+               (cp >= 127 &&
+                !zx_truth(zxv_call1(zxv_import("ziran/python/printable.c", "printable"),
+                                    zx(cp))))) {
+      char escape[12];
+      snprintf(escape, sizeof escape,
+               cp < 256     ? "\\x%02x"
+               : cp < 65536 ? "\\u%04x"
+                            : "\\U%08x",
+               cp);
+      zxv_append(pieces, zx(escape));
+      continue;
+    }
+    zxv_append(pieces, py_string_character(cp));
+  }
+  zxv_append(pieces, zxv_char(quote));
+  return zxv_join_items(pieces, zx(""));
+}
+
+/* Reading .port first validates the entire token, then checks the range. */
+static Value up_port(Value field, Value args) {
   (void)args;
+  Value text = zx_get(field, 0);
   if (!zx_length(text)) {
     return zx_null();
   }
@@ -358,12 +390,16 @@ static Value up_port(Value text, Value args) {
   for (int i = 0; i < zx_length(text); i++) {
     int c = zx_char_code(text, i);
     if (c < '0' || c > '9') {
-      py_throw("ValueError", "Port could not be cast to integer value");
+      py_throw_val("ValueError",
+                   zx_join("Port could not be cast to integer value as ",
+                           up_port_repr(text, zx_truth(zx_get(field, 1)))));
     }
-    port = port * 10 + c - '0';
-    if (port > 65535) {
-      py_throw("ValueError", "Port out of range 0-65535");
+    if (port <= 65535) {
+      port = port * 10 + c - '0';
     }
+  }
+  if (port > 65535) {
+    py_throw("ValueError", "Port out of range 0-65535");
   }
   return zx(port);
 }
@@ -403,7 +439,9 @@ static void up_authority(Value values, int bytes) {
   zx_set(values, "hostname", zx_length(host) ? up_field(host, bytes) : zx_null());
   Value port =
       colon < 0 ? zx("") : zxv_units(netloc, colon + 1, zx_length(netloc) - colon - 1);
-  zxv_define_property(values, zx("port"), zx_props("get", zxv_bind(up_port, port)));
+  zxv_define_property(
+      values, zx("port"),
+      zx_props("get", zxv_bind(up_port, zx_list(port, zx_bool(bytes)))));
 }
 
 static Value up_make_result(int count, int bytes, Value values) {
